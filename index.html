@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vivero de Pepe | Plantas en el mercado de tu pueblo</title>
+  <meta name="description" content="Vivero de Pepe: por la mañana en los mercados de San Clemente, Madrigueras, Casas de Benítez, Quintanar del Rey, Sisante y La Jara, y por la tarde en Villalgordo del Júcar. Encarga tus plantas por WhatsApp.">
+  <meta name="theme-color" content="#12402f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312402f'/%3E%3Cpath d='M16 27C7 21 7 11 16 4c9 7 9 17 0 23Z' fill='%238fce7a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Dibujos reutilizables -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="leaf" d="M0 0C24-20 25-56 0-84C-25-56-24-20 0 0Z"/>
+      <g id="spike">
+        <ellipse cy="0" rx="8" ry="7"/><ellipse cy="-11" rx="9" ry="7"/>
+        <ellipse cy="-22" rx="8" ry="7"/><ellipse cy="-33" rx="6.5" ry="6.5"/>
+        <ellipse cy="-43" rx="4.5" ry="6"/>
+      </g>
+      <g id="bloom">
+        <circle cx="-14" cy="4" r="12"/><circle cx="14" cy="4" r="12"/><circle cx="-8" cy="-12" r="12"/>
+        <circle cx="9" cy="-12" r="12"/><circle cy="12" r="12"/>
+        <circle r="6" fill="#ffd95e"/>
+      </g>
+      <g id="pot">
+        <path d="M-66 258H66L54 340Q53 348 45 348H-45Q-53 348-54 340Z" fill="currentColor"/>
+        <path d="M-66 262H66L64.500 272H-64.500Z" fill="#000" opacity=".14"/>
+        <rect x="-74" y="236" width="148" height="26" rx="5" fill="currentColor"/>
+        <rect x="-74" y="236" width="148" height="26" rx="5" fill="#fff" opacity=".16"/>
+      </g>
+      <g id="p-sanse">
+        <path d="M-34 240C-60 195-64 150-58 112C-34 145-16 195-14 240Z" fill="#4f9a5c"/>
+        <path d="M34 240C58 200 66 160 62 128C36 156 18 200 14 240Z" fill="#4f9a5c"/>
+        <path d="M-24 240C-38 170-34 100-20 48C0 100 4 175 0 240Z" fill="#8fce7a"/>
+        <path d="M4 240C0 180 10 120 28 80C42 125 40 190 26 240Z" fill="#6fb869"/>
+      </g>
+      <g id="p-ficus">
+        <path d="M0 240C-4 190 5 140 0 84" fill="none" stroke="#6fb869" stroke-width="6" stroke-linecap="round"/>
+        <g fill="#4f9a5c">
+          <use href="#leaf" transform="translate(0 214) rotate(-68)"/><use href="#leaf" transform="translate(0 200) rotate(66)"/>
+        </g>
+        <g fill="#6fb869">
+          <use href="#leaf" transform="translate(1 166) rotate(-54)"/><use href="#leaf" transform="translate(1 150) rotate(52)"/>
+        </g>
+        <g fill="#8fce7a">
+          <use href="#leaf" transform="translate(1 116) rotate(-36) scale(.9)"/><use href="#leaf" transform="translate(1 106) rotate(38) scale(.9)"/>
+          <use href="#leaf" transform="translate(0 90) scale(.95)"/>
+        </g>
+      </g>
+      <g id="p-lavanda">
+        <g fill="none" stroke="#6fb869" stroke-width="4" stroke-linecap="round">
+          <path d="M-20 240C-28 200-46 170-58 142"/><path d="M-10 240C-14 190-22 150-28 108"/>
+          <path d="M0 240C0 190 4 140 4 88"/><path d="M10 240C16 190 28 150 34 116"/><path d="M20 240C30 205 48 180 62 154"/>
+        </g>
+        <g fill="#b9a2ea">
+          <use href="#spike" transform="translate(-58 142) rotate(-24)"/><use href="#spike" transform="translate(-28 108) rotate(-10)"/>
+          <use href="#spike" transform="translate(4 88)"/><use href="#spike" transform="translate(34 116) rotate(11)"/>
+          <use href="#spike" transform="translate(62 154) rotate(26)"/>
+        </g>
+      </g>
+      <g id="p-geranio">
+        <g fill="none" stroke="#6fb869" stroke-width="5" stroke-linecap="round">
+          <path d="M-14 230C-20 190-36 160-42 132"/><path d="M0 230C0 180 2 140 2 96"/><path d="M14 230C22 190 38 168 46 142"/>
+        </g>
+        <g fill="#4f9a5c"><circle cx="-46" cy="212" r="26"/><circle cx="48" cy="210" r="26"/><circle cx="2" cy="196" r="26"/></g>
+        <g fill="#6fb869"><circle cx="-22" cy="222" r="24"/><circle cx="26" cy="222" r="24"/></g>
+        <use href="#bloom" transform="translate(-44 124)" fill="#f0604d"/>
+        <use href="#bloom" transform="translate(2 84) scale(1.200)" fill="#ff7d68"/>
+        <use href="#bloom" transform="translate(48 134)" fill="#f0604d"/>
+      </g>
+      <g id="p-cactus">
+        <g fill="none" stroke="#4f9a5c" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M0 184H-50V142"/><path d="M0 162H50V108"/>
+        </g>
+        <path d="M-27 240V98a27 27 0 0 1 54 0V240Z" fill="#6fb869"/>
+        <path d="M-10 236V92M10 236V92" stroke="#8fce7a" stroke-width="4" stroke-linecap="round"/>
+        <use href="#bloom" transform="translate(0 66) scale(.75)" fill="#ff9fb2"/>
+      </g>
+      <g id="p-limonero">
+        <path d="M0 240V130" stroke="#a8764f" stroke-width="12"/>
+        <g fill="#4f9a5c"><circle cx="-38" cy="118" r="42"/><circle cx="38" cy="118" r="42"/></g>
+        <g fill="#6fb869"><circle cx="0" cy="74" r="46"/><circle cx="0" cy="118" r="38"/></g>
+        <g fill="#ffd95e">
+          <ellipse cx="-46" cy="126" rx="11" ry="14"/><ellipse cx="-12" cy="70" rx="11" ry="14"/>
+          <ellipse cx="24" cy="98" rx="11" ry="14"/><ellipse cx="50" cy="134" rx="11" ry="14"/><ellipse cx="-4" cy="136" rx="11" ry="14"/>
+        </g>
+      </g>
+      <g id="awning">
+        <path d="M0 0H40V44a20 20 0 0 1-40 0ZM80 0H120V44a20 20 0 0 1-40 0ZM160 0H200V44a20 20 0 0 1-40 0Z" fill="currentColor"/>
+        <path d="M40 0H80V44a20 20 0 0 1-40 0ZM120 0H160V44a20 20 0 0 1-40 0Z" fill="#fff"/>
+      </g>
+    </defs>
+  </svg>
+
+  <header class="hero">
+    <nav class="nav" aria-label="Principal">
+      <a class="brand" href="#inicio">Vivero de Pepe</a>
+      <div class="nav-links">
+        <a href="#mercados">Mercados</a>
+        <a href="#vivero">El vivero</a>
+        <a href="#encargo">Encargos</a>
+      </div>
+    </nav>
+
+    <div class="hero-text" id="inicio">
+      <h1>Plantas en el mercado de tu pueblo</h1>
+      <p>De lunes a sábado, por la mañana, estamos en los mercados de la zona. Por la tarde, en nuestro vivero de Villalgordo del Júcar.</p>
+      <div class="actions">
+        <a class="button button-sun" href="#encargo">Encargar plantas</a>
+        <a class="button button-line" href="#mercados">Ver dónde estamos</a>
+      </div>
+    </div>
+
+    <svg class="hero-plants" viewBox="0 0 1200 348" aria-hidden="true" focusable="false">
+      <g transform="translate(90 0)"><use href="#p-geranio"/><use href="#pot" color="#c9683f"/></g>
+      <g transform="translate(260 0)"><use href="#p-sanse"/><use href="#pot" color="#e8b83c"/></g>
+      <g transform="translate(430 0)"><use href="#p-lavanda"/><use href="#pot" color="#c9683f"/></g>
+      <g transform="translate(600 0)"><use href="#p-limonero"/><use href="#pot" color="#2f7f93"/></g>
+      <g transform="translate(770 0)"><use href="#p-geranio"/><use href="#pot" color="#e8b83c"/></g>
+      <g transform="translate(940 0)"><use href="#p-cactus"/><use href="#pot" color="#c9683f"/></g>
+      <g transform="translate(1110 0)"><use href="#p-ficus"/><use href="#pot" color="#2f7f93"/></g>
+    </svg>
+  </header>
+
+  <main>
+    <section class="markets" id="mercados">
+      <div class="wrap">
+        <h2>Por la mañana, en el mercado</h2>
+        <p class="lead" id="today">De lunes a sábado montamos el puesto cada día en un pueblo.</p>
+
+        <ul class="stalls">
+          <li class="stall" data-day="1" data-town="San Clemente">
+            <svg class="awning" viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true"><use href="#awning"/></svg>
+            <p class="day">Lunes</p><p class="town">San Clemente</p>
+          </li>
+          <li class="stall" data-day="2" data-town="Madrigueras">
+            <svg class="awning" viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true"><use href="#awning"/></svg>
+            <p class="day">Martes</p><p class="town">Madrigueras</p>
+          </li>
+          <li class="stall" data-day="3" data-town="Casas de Benítez">
+            <svg class="awning" viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true"><use href="#awning"/></svg>
+            <p class="day">Miércoles</p><p class="town">Casas de Benítez</p>
+          </li>
+          <li class="stall" data-day="4" data-town="Quintanar del Rey">
+            <svg class="awning" viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true"><use href="#awning"/></svg>
+            <p class="day">Jueves</p><p class="town">Quintanar del Rey</p>
+          </li>
+          <li class="stall" data-day="5" data-town="Sisante">
+            <svg class="awning" viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true"><use href="#awning"/></svg>
+            <p class="day">Viernes</p><p class="town">Sisante</p>
+          </li>
+          <li class="stall" data-day="6" data-town="La Jara">
+            <svg class="awning" viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true"><use href="#awning"/></svg>
+            <p class="day">Sábado</p><p class="town">La Jara</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="nursery" id="vivero">
+      <div class="wrap nursery-grid">
+        <div>
+          <h2>Por la tarde, en el vivero</h2>
+          <dl class="hours">
+            <div><dt>Verano</dt><dd>16:00 a 20:00</dd></div>
+            <div><dt>Invierno</dt><dd>16:00 a 18:00</dd></div>
+          </dl>
+        </div>
+        <address>
+          <p class="place">Calle Nueva<br>Villalgordo del Júcar</p>
+          <p class="landmark">Frente al campo de fútbol</p>
+          <p class="phone" id="phone" hidden>Teléfono: <a id="phone-link"></a></p>
+          <a class="button button-dark" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/search/?api=1&amp;query=Calle%20Nueva%2C%20Villalgordo%20del%20J%C3%BAcar%2C%20Albacete">Cómo llegar</a>
+        </address>
+      </div>
+    </section>
+
+    <section class="order" id="encargo">
+      <div class="wrap order-grid">
+        <div class="order-intro">
+          <h2>Encarga tus plantas</h2>
+          <p class="lead">Dinos cuáles quieres y cuántas. Nos llega tu encargo por WhatsApp y te respondemos por ahí mismo.</p>
+          <!-- Las etiquetas muestran las tres primeras plantas del encargo -->
+          <svg class="plants" viewBox="0 0 600 348" aria-hidden="true" focusable="false">
+            <g transform="translate(100 0)"><use href="#p-sanse"/><use href="#pot" color="#c9683f"/>
+              <rect x="-54" y="278" width="108" height="50" rx="4" fill="#fff"/><text class="tag" y="309"></text></g>
+            <g transform="translate(300 0)"><use href="#p-geranio"/><use href="#pot" color="#2f7f93"/>
+              <rect x="-54" y="278" width="108" height="50" rx="4" fill="#fff"/><text class="tag" y="309"></text></g>
+            <g transform="translate(500 0)"><use href="#p-lavanda"/><use href="#pot" color="#c9683f"/>
+              <rect x="-54" y="278" width="108" height="50" rx="4" fill="#fff"/><text class="tag" y="309"></text></g>
+          </svg>
+        </div>
+
+        <div class="card">
+          <form id="order-form" novalidate>
+            <fieldset>
+              <legend>¿Qué plantas quieres?</legend>
+              <div class="columns" aria-hidden="true"><span>Planta</span><span>Cantidad</span></div>
+              <div id="rows"></div>
+              <p class="error" id="plants-error" hidden></p>
+              <button type="button" class="add" id="add-row">Añadir otra planta</button>
+            </fieldset>
+
+            <div class="field">
+              <label for="name">Tu nombre</label>
+              <input id="name" type="text" autocomplete="name" maxlength="80" aria-describedby="name-error">
+              <p class="error" id="name-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="pickup">¿Dónde te viene bien recogerlo?</label>
+              <select id="pickup">
+                <option value="">Lo hablamos por WhatsApp</option>
+                <option value="1">Mercado de San Clemente (lunes)</option>
+                <option value="2">Mercado de Madrigueras (martes)</option>
+                <option value="3">Mercado de Casas de Benítez (miércoles)</option>
+                <option value="4">Mercado de Quintanar del Rey (jueves)</option>
+                <option value="5">Mercado de Sisante (viernes)</option>
+                <option value="6">Mercado de La Jara (sábado)</option>
+                <option value="vivero">Vivero de Villalgordo del Júcar (tardes)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="date" id="date-label">¿Para qué día? <span class="optional">(opcional)</span></label>
+              <input id="date" type="date" aria-describedby="date-hint">
+              <!-- Sustituye al calendario cuando se recoge en un mercado -->
+              <select id="market-date" aria-describedby="date-hint" hidden></select>
+              <p class="hint" id="date-hint">Necesitamos al menos una semana para preparar tu encargo.</p>
+              <p class="error" id="date-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="notes">Comentarios <span class="optional">(opcional)</span></label>
+              <textarea id="notes" rows="3" maxlength="500" placeholder="Tamaño, color, si es para interior o exterior…"></textarea>
+            </div>
+
+            <button type="submit" class="button button-dark submit">Enviar encargo por WhatsApp</button>
+            <p class="hint">Se abrirá WhatsApp con el mensaje ya escrito. Solo tendrás que pulsar enviar.</p>
+          </form>
+
+          <section id="done" class="done" tabindex="-1" hidden>
+            <h3 id="done-title"></h3>
+            <p id="done-text"></p>
+            <pre id="done-message"></pre>
+            <a id="done-link" class="button button-dark submit" target="_blank" rel="noopener">Abrir WhatsApp</a>
+            <button type="button" class="add" id="edit">Volver al encargo</button>
+          </section>
+
+          <noscript><p class="error">Para hacer tu encargo necesitas activar JavaScript en el navegador.</p></noscript>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p class="brand">Vivero de Pepe</p>
+      <p>Calle Nueva, frente al campo de fútbol, Villalgordo del Júcar</p>
+    </div>
+  </footer>
+  <template id="row-template">
+    <div class="row">
+      <input class="plant" type="text" maxlength="60" aria-label="Planta" placeholder="Por ejemplo, lavanda">
+      <input class="qty" type="number" inputmode="numeric" min="1" max="999" step="1" value="1" aria-label="Cantidad">
+      <button type="button" class="remove" aria-label="Quitar esta planta">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>

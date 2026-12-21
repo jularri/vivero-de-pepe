@@ -1,0 +1,290 @@
+:root {
+  --green-deep: #12402f;
+  --green: #1d6b49;
+  --green-hover: #165539;
+  --green-pale: #e6f1e6;
+  --on-deep: #d5e8d8;
+  --sun: #ffd95e;
+  --sun-hover: #ffe58f;
+  --awning: #d9573f;
+  --ink: #17271f;
+  --muted: #55675d;
+  --line: #8a9b91;
+  --surface: #ffffff;
+  --error: #b3261e;
+  --radius: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 "Bricolage Grotesque", system-ui, sans-serif;
+}
+
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.05; }
+h3 { font-size: 1.75rem; line-height: 1.2; }
+.lead { max-width: 46ch; margin-top: 16px; font-size: 1.1875rem; }
+
+.wrap { width: 100%; max-width: 1180px; margin-inline: auto; padding-inline: 24px; }
+
+:focus-visible { outline: 3px solid #3f9058; outline-offset: 3px; }
+.hero :focus-visible { outline-color: var(--sun); }
+
+.button {
+  display: inline-block;
+  padding: 14px 24px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button-sun { background: var(--sun); color: var(--ink); }
+.button-sun:hover { background: var(--sun-hover); }
+.button-line { border-color: #7fa58f; color: #fff; }
+.button-line:hover { border-color: #fff; }
+.button-dark { background: var(--green); color: #fff; }
+.button-dark:hover { background: var(--green-hover); }
+
+/* Portada */
+.hero {
+  display: flex;
+  flex-direction: column;
+  min-height: min(100vh, 960px);
+  overflow: hidden;
+  background: var(--green-deep);
+  color: #fff;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: 20px 24px;
+}
+.brand { color: inherit; font-size: 1.375rem; font-weight: 700; text-decoration: none; }
+.nav-links { display: flex; gap: 28px; }
+.nav-links a { padding-block: 10px; color: var(--on-deep); text-decoration: none; }
+.nav-links a:hover { color: #fff; text-decoration: underline; text-underline-offset: 6px; }
+
+.hero-text {
+  width: 100%;
+  max-width: 1180px;
+  margin: auto;
+  padding: 16px 24px 28px;
+}
+h1 { max-width: 22ch; font-size: clamp(2.75rem, 6vw, 5rem); line-height: .98; }
+.hero-text > p { max-width: 52ch; margin-top: 20px; color: var(--on-deep); font-size: 1.1875rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+.hero-plants {
+  flex: none;
+  display: block;
+  width: 100%;
+  max-height: 38vh;
+  margin-inline: auto;
+}
+
+/* Mercados */
+.markets { padding-block: 88px 96px; }
+
+.stalls {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 28px 18px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada puesto: toldo, dos postes y mostrador */
+.stall {
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  padding-bottom: 20px;
+  background:
+    linear-gradient(#b98a5e, #b98a5e) left 8px top / 4px 100% no-repeat,
+    linear-gradient(#b98a5e, #b98a5e) right 8px top / 4px 100% no-repeat,
+    var(--green-pale);
+  border-bottom: 12px solid #b98a5e;
+  color: var(--ink);
+}
+.awning {
+  display: block;
+  width: calc(100% + 12px);
+  height: 64px;
+  margin-inline: -6px;
+  color: var(--awning);
+  filter: drop-shadow(0 2px 2px rgb(18 64 47 / .22));
+}
+.stall p { padding-inline: 20px 16px; }
+.day { margin-top: auto; color: #43564b; }
+.town { font-size: 1.25rem; font-weight: 700; line-height: 1.15; }
+.stall.is-today { background-color: var(--sun); }
+.stall.is-today .awning { color: var(--green); }
+.stall.is-today .day { color: var(--ink); font-weight: 600; }
+
+/* Vivero */
+.nursery { padding-block: 72px; background: var(--sun); }
+.nursery-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px 64px;
+}
+address { font-style: normal; }
+.place { font-size: 1.75rem; font-weight: 700; line-height: 1.25; }
+.hours { margin: 24px 0 0; }
+.hours div { display: flex; gap: 16px; font-size: 1.375rem; }
+.hours div + div { margin-top: 4px; }
+.hours dt { width: 5em; }
+.hours dd { margin: 0; font-weight: 700; }
+.landmark { margin-top: 4px; font-size: 1.1875rem; }
+.phone { margin-top: 12px; font-size: 1.1875rem; }
+.phone a { color: inherit; font-weight: 700; white-space: nowrap; }
+address .button { margin-top: 24px; }
+
+/* Encargo */
+.order { padding-block: 88px; background: var(--green-pale); }
+.order-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 40px 64px;
+}
+.order-intro { position: sticky; top: 48px; }
+.plants { display: block; width: 100%; margin-top: 40px; }
+.tag { fill: var(--ink); font-size: 16px; font-weight: 600; text-anchor: middle; }
+
+.card { padding: 40px; border-radius: 12px; background: var(--surface); }
+
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; }
+legend, label { font-weight: 600; }
+.field { margin-top: 24px; }
+.field label { display: block; margin-bottom: 6px; }
+.optional { color: var(--muted); font-weight: 400; }
+
+.columns, .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px 44px;
+  gap: 8px;
+}
+.columns { margin: 6px 0 4px; color: var(--muted); font-size: .9375rem; }
+.row + .row { margin-top: 8px; }
+
+input, select, textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+select { text-overflow: ellipsis; }
+textarea { resize: vertical; }
+::placeholder { color: #66776d; opacity: 1; }
+[aria-invalid="true"] { border-color: var(--error); }
+.done:focus { outline: none; }
+
+.remove {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.remove:hover { background: var(--green-pale); color: var(--ink); }
+/* Con una sola planta no hay nada que quitar: el campo ocupa ese hueco */
+.row:only-child .remove { display: none; }
+.row:only-child,
+.columns:has(+ #rows > .row:only-child) { grid-template-columns: minmax(0, 1fr) 88px; }
+
+.add {
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.add:hover { color: var(--green-deep); }
+
+.submit { display: block; width: 100%; margin-top: 32px; }
+.hint { margin-top: 12px; color: var(--muted); font-size: .9375rem; }
+.field .hint { margin-top: 6px; }
+.error { margin-top: 6px; color: var(--error); font-size: .9375rem; }
+
+.done p { margin-top: 12px; }
+.done pre {
+  margin: 24px 0 0;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--green-pale);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Pie */
+.footer { padding-block: 32px; background: var(--green-deep); color: #fff; }
+.footer .wrap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; }
+.footer p + p { color: var(--on-deep); }
+
+@media (max-width: 1100px) {
+  .stalls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 860px) {
+  .hero { min-height: 0; }
+  .hero-text { padding-top: 32px; }
+  /* Se ven las plantas centrales a buen tamaño y el resto se corta en los bordes */
+  .hero-plants { width: 860px; max-height: none; margin-left: calc(50% - 430px); }
+
+  .markets, .order { padding-block: 56px; }
+  .nursery { padding-block: 48px; }
+  .nursery-grid, .order-grid { grid-template-columns: minmax(0, 1fr); }
+  .order-intro { position: static; }
+  .plants { max-width: 360px; margin: 28px auto 0; }
+  .card { padding: 24px 20px; }
+
+  .stalls { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 32px; padding-inline: 6px; }
+  .stall { min-height: 0; padding-bottom: 14px; border-bottom-width: 8px; }
+  .awning { height: 36px; }
+  .day { margin-top: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
