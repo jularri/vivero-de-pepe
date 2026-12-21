@@ -10,6 +10,8 @@ const MAX_ROWS = 30;
 
 // Días de margen entre que se hace el encargo y se recoge
 const LEAD_DAYS = 7;
+// Hora a la que termina el mercado (13 = 13:00)
+const MARKET_CLOSES = 13;
 // Cuántas fechas de mercado se ofrecen en la lista
 const MARKET_DATES = 12;
 const $ = (id) => document.getElementById(id);
@@ -185,19 +187,28 @@ $("edit").addEventListener("click", () => {
   rows.querySelector(".plant").focus();
 });
 
-function showToday() {
-  const today = new Date().getDay();
-  const stall = document.querySelector(`.stall[data-day="${today}"]`);
-  if (stall) {
-    stall.classList.add("is-today");
-    const day = stall.querySelector(".day");
-    $("today").textContent = `Hoy, ${day.textContent.toLowerCase()}, toca ${stall.dataset.town}.`;
-    day.textContent += ", hoy";
-  } else {
-    $("today").textContent = "El próximo mercado es el lunes en San Clemente.";
-  }
-}
+// Destaca el mercado de hoy; cuando ya ha cerrado, el siguiente
+function showNextMarket() {
+  const now = new Date();
+  let wait = now.getHours() >= MARKET_CLOSES ? 1 : 0;
+  if ((now.getDay() + wait) % 7 === 0) wait += 1; // el domingo no hay mercado
+  const next = (now.getDay() + wait) % 7;
 
+  document.querySelectorAll(".stall").forEach((stall) => {
+    const day = stall.querySelector(".day");
+    day.dataset.name = day.dataset.name || day.textContent;
+    const isNext = Number(stall.dataset.day) === next;
+    stall.classList.toggle("is-today", isNext);
+    day.textContent = day.dataset.name + (isNext ? [", hoy", ", mañana"][wait] || "" : "");
+    if (!isNext) return;
+    const name = day.dataset.name.toLowerCase();
+    const town = stall.dataset.town;
+    $("today").textContent = [
+      `Hoy, ${name}, estamos en ${town}.`,
+      `Mañana, ${name}, estaremos en ${town}.`,
+    ][wait] || `El ${name} estaremos en ${town}.`;
+  });
+}
 function showPhone() {
   if (!PHONE_NUMBER) return;
   const national = PHONE_NUMBER.replace(/^34(?=\d{9}$)/, "");
@@ -206,7 +217,8 @@ function showPhone() {
   $("phone").hidden = false;
 }
 
-showToday();
+showNextMarket();
+setInterval(showNextMarket, 60000);
 showPhone();
 $("pickup").addEventListener("change", () => {
   $("date-error").hidden = true;
