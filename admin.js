@@ -9,7 +9,8 @@ const DATA_FILE = "plantas.json";
 const KEY_NAME = "vivero-clave";
 const PHOTO_SIZE = 1000;
 
-const $ = (id) => document.getElementById(id);
+// Mercados que se muestran en la lista (dos semanas)
+const DAYS_SHOWN = 14;
 
 const store = {
   key: "",
@@ -79,7 +80,7 @@ const store = {
   },
 };
 
-let data = { tipos: [], plantas: [] };
+let data = { tipos: [], plantas: [], ausencias: [] };
 let photos = new Map(); // ruta -> { base64, url } de fotos sin publicar
 let originalPhotos = [];
 let dirty = false;
@@ -109,7 +110,36 @@ function changed() {
   render();
 }
 
+function renderMarkets() {
+  const today = new Date();
+  const dates = new Set(data.ausencias.filter((d) => d >= toISO(today)));
+  for (let i = 0; i < DAYS_SHOWN; i++) {
+    const date = addDays(today, i);
+    if (MARKETS[date.getDay()]) dates.add(toISO(date));
+  }
+  $("absence-date").min = toISO(today);
+  $("markets").replaceChildren(...[...dates].sort().map((iso) => {
+    const date = new Date(`${iso}T00:00`);
+    const off = data.ausencias.includes(iso);
+    let text = date.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+    text = text[0].toUpperCase() + text.slice(1);
+    if (iso === toISO(today)) text = `Hoy, ${text.toLowerCase()}`;
+    if (iso === toISO(addDays(today, 1))) text = `Mañana, ${text.toLowerCase()}`;
+    const li = document.createElement("li");
+    li.classList.toggle("off", off);
+    const name = document.createElement("span");
+    name.textContent = `${text}: ${off ? "no vas a " : ""}${MARKETS[date.getDay()]}`;
+    li.append(name, button(off ? "Sí voy" : "No voy", off ? "link" : "link danger",
+      `${off ? "Sí voy" : "No voy"} a ${MARKETS[date.getDay()]}, ${text}`, () => {
+        data.ausencias = off ? data.ausencias.filter((d) => d !== iso) : [...data.ausencias, iso].sort();
+        changed();
+      }));
+    return li;
+  }));
+}
+
 function render() {
+  renderMarkets();
   $("types").replaceChildren(...data.tipos.map((type) => {
     const li = document.createElement("li");
     const count = data.plantas.filter((p) => p.tipo === type).length;
@@ -178,6 +208,16 @@ $("type-form").addEventListener("submit", (event) => {
   if (data.tipos.some((t) => sameText(t, name))) { alert("Ya hay un tipo con ese nombre."); return; }
   data.tipos.push(name);
   $("new-type").value = "";
+  changed();
+});
+
+$("absence-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const iso = $("absence-date").value;
+  if (!iso || iso < toISO(new Date())) return;
+  if (!MARKETS[new Date(`${iso}T00:00`).getDay()]) { alert("Ese día es domingo y no hay mercado."); return; }
+  if (!data.ausencias.includes(iso)) data.ausencias = [...data.ausencias, iso].sort();
+  $("absence-date").value = "";
   changed();
 });
 
@@ -277,6 +317,7 @@ $("publish").addEventListener("click", async () => {
   $("publish").disabled = $("discard").disabled = true;
   $("status").textContent = "Publicando…";
   try {
+    data.ausencias = data.ausencias.filter((d) => d >= toISO(new Date())); // las pasadas ya no sirven
     const used = usedPhotos();
     const added = [...photos].filter(([path]) => used.includes(path)).map(([path, photo]) => [path, photo.base64]);
     const removed = originalPhotos.filter((path) => path.startsWith("fotos/") && !used.includes(path));
@@ -295,6 +336,7 @@ $("publish").addEventListener("click", async () => {
 
 async function start() {
   data = await store.load();
+  data.ausencias = data.ausencias || [];
   photos = new Map();
   originalPhotos = usedPhotos();
   dirty = false;

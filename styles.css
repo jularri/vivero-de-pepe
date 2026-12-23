@@ -102,8 +102,11 @@ h1 { max-width: 22ch; font-size: clamp(2.75rem, 6vw, 5rem); line-height: .98; }
   margin-inline: auto;
 }
 
-/* Catálogo */
-.catalog { padding-block: 88px; background: var(--green-pale); }
+/* Página de plantas */
+.page-head { background: var(--green-deep); color: #fff; }
+.page-head :focus-visible { outline-color: var(--sun); }
+.nav-links a[aria-current] { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+.catalog { min-height: 70vh; padding-block: 56px 88px; background: var(--green-pale); }
 .lead a { color: inherit; font-weight: 600; }
 .lead .phone-link { white-space: nowrap; }
 
@@ -132,7 +135,7 @@ h1 { max-width: 22ch; font-size: clamp(2.75rem, 6vw, 5rem); line-height: .98; }
 .plant-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; background: var(--surface); }
 .plant-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .plant-body { display: flex; flex: 1; flex-direction: column; padding: 20px; }
-.plant-card h3 { font-size: 1.375rem; }
+.plant-card h2 { font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.01em; }
 .place-tag { color: var(--muted); font-size: .9375rem; }
 .plant-text { margin: 10px 0 18px; }
 .plant-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: auto; }
@@ -141,8 +144,6 @@ h1 { max-width: 22ch; font-size: clamp(2.75rem, 6vw, 5rem); line-height: .98; }
 
 .button-outline { border-color: var(--green-deep); background: none; color: var(--green-deep); }
 .button-outline:hover { background: var(--green-deep); color: #fff; }
-#show-all { display: block; margin: 36px auto 0; }
-#show-all[hidden] { display: none; }
 
 .order-bar {
   position: fixed;
@@ -200,6 +201,11 @@ h1 { max-width: 22ch; font-size: clamp(2.75rem, 6vw, 5rem); line-height: .98; }
 .stall.is-today { background-color: var(--sun); }
 .stall.is-today .awning { color: var(--green); }
 .stall.is-today .day { color: var(--ink); font-weight: 600; }
+
+.stall.is-off { background-color: #eceeec; }
+.stall.is-off .awning { color: #7d8a82; }
+.stall.is-off .town { color: #43564b; text-decoration: line-through; }
+.stall.is-off .day { color: var(--error); font-weight: 600; }
 
 /* Vivero */
 .nursery { padding-block: 72px; background: var(--sun); }
@@ -341,7 +347,8 @@ textarea { resize: vertical; }
   /* Se ven las plantas centrales a buen tamaño y el resto se corta en los bordes */
   .hero-plants { width: 860px; max-height: none; margin-left: calc(50% - 430px); }
 
-  .markets, .order, .catalog { padding-block: 56px; }
+  .markets, .order { padding-block: 56px; }
+  .catalog { padding-block: 40px 96px; }
   .nursery { padding-block: 48px; }
   .nursery-grid, .order-grid { grid-template-columns: minmax(0, 1fr); }
   .order-intro { position: static; }

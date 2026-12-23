@@ -1,35 +1,19 @@
-// Número de WhatsApp que recibe los encargos: prefijo del país y número,
-// solo cifras.
-const WHATSAPP_NUMBER = "34650636195";
-
-// Teléfono que se muestra en la página. Por defecto, el mismo de WhatsApp;
-// si es otro, escríbelo igual: "34967000000"
-const PHONE_NUMBER = WHATSAPP_NUMBER;
-
-const MAX_ROWS = 30;
-
 // Días de margen entre que se hace el encargo y se recoge
 const LEAD_DAYS = 7;
 // Hora a la que termina el mercado (13 = 13:00)
 const MARKET_CLOSES = 13;
 // Cuántas fechas de mercado se ofrecen en la lista
 const MARKET_DATES = 12;
-// Plantas que se ven antes de pulsar "Ver todas"
-const CARDS_SHOWN = 6;
+// Valor de la opción para proponer una planta que no está
 const OTHER = "__otra__";
-const $ = (id) => document.getElementById(id);
 
 const form = $("order-form");
 const rows = $("rows");
 const done = $("done");
 const tags = document.querySelectorAll(".tag");
 
-// Catálogo: se lee de plantas.json, que se edita desde admin.html
 let catalog = { tipos: [], plantas: [] };
-let currentType = "";
-let showAll = false;
-
-const whatsappUrl = (message) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+const isAbsent = (date) => (catalog.ausencias || []).includes(toISO(date));
 
 function fillPlantSelect(select) {
   select.add(new Option("Elige una planta", ""));
@@ -63,95 +47,35 @@ function readRows() {
   });
 }
 
-function addToOrder(name) {
-  // Si el encargo ya estaba preparado, se vuelve a abrir para poder cambiarlo
-  done.hidden = true;
-  form.hidden = false;
-  const items = readRows();
-  const same = items.find((r) => !r.isOther && r.plant === name);
-  if (same) {
-    same.qtyInput.value = Math.min(999, (validQty(same.qty) ? same.qty : 0) + 1);
-  } else {
-    const empty = items.find((r) => !r.select.value);
-    if (!empty && items.length >= MAX_ROWS) return false;
-    (empty ? empty.row : addRow()).querySelector(".plant").value = name;
-  }
-  clearErrors();
-  updateTags();
-  return true;
-}
-
-function renderFilters() {
-  const types = catalog.tipos.filter((type) => catalog.plantas.some((p) => p.tipo === type));
-  $("filters").replaceChildren(...["", ...types].map((type) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = type || "Todas";
-    button.setAttribute("aria-pressed", String(type === currentType));
-    button.addEventListener("click", () => {
-      currentType = type;
-      $("filters").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-      renderCards();
-    });
-    return button;
-  }));
-}
-
-function renderCards() {
-  const plants = catalog.plantas.filter((p) => !currentType || p.tipo === currentType);
-  const visible = currentType || showAll ? plants : plants.slice(0, CARDS_SHOWN);
-  $("cards").replaceChildren(...visible.map((p) => {
-    const card = $("card-template").content.cloneNode(true);
-    const img = card.querySelector("img");
-    if (p.foto) { img.src = p.foto; img.alt = p.nombre; } else { img.remove(); }
-    card.querySelector("h3").textContent = p.nombre;
-    card.querySelector(".place-tag").textContent = p.tipo === p.ubicacion ? `Planta de ${p.tipo.toLowerCase()}` : `${p.tipo}, para ${p.ubicacion.toLowerCase()}`;
-    card.querySelector(".plant-text").textContent = p.descripcion;
-    const ask = card.querySelector(".ask");
-    ask.href = whatsappUrl(`Hola, me interesa esta planta: ${p.nombre}. ¿Qué tamaños y precios tenéis?`);
-    ask.setAttribute("aria-label", `Preguntar por WhatsApp el precio de ${p.nombre}`);
-    const add = card.querySelector(".add-plant");
-    add.addEventListener("click", () => {
-      add.textContent = addToOrder(p.nombre) ? "Añadida" : "Encargo completo";
-      setTimeout(() => { add.textContent = "Añadir al encargo"; }, 1600);
-    });
-    return card;
-  }));
-  $("show-all").hidden = visible.length === plants.length;
-  $("show-all").textContent = `Ver las ${plants.length} plantas`;
-}
-
-function renderCredits() {
-  const items = catalog.plantas.filter((p) => p.credito && /^https:\/\//.test(p.credito.url || "")).map((p) => {
-    const li = document.createElement("li");
-    const link = document.createElement("a");
-    link.href = p.credito.url;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.textContent = p.credito.autor;
-    li.append(`${p.nombre}: `, link, `, ${p.credito.licencia} (recortada)`);
-    return li;
+// Crea las filas a partir de lo elegido, aquí o en la página de plantas
+function fillRows() {
+  rows.replaceChildren();
+  readCart().slice(0, MAX_ROWS).forEach((item) => {
+    const row = addRow();
+    const select = row.querySelector(".plant");
+    select.value = item.otra ? OTHER : item.planta;
+    // Si la planta ya no está en el catálogo, se conserva como propuesta
+    if (item.otra || select.value !== item.planta) {
+      select.value = OTHER;
+      const other = row.querySelector(".plant-other");
+      other.hidden = false;
+      other.value = item.planta;
+    }
+    row.querySelector(".qty").value = item.cantidad;
   });
-  $("credits-list").replaceChildren(...items);
-  $("credits").hidden = !items.length;
+  if (!rows.children.length) addRow();
+  updateTags();
 }
 
 async function loadCatalog() {
-  try {
-    const response = await fetch("plantas.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error(response.status);
-    catalog = await response.json();
-    renderFilters();
-    renderCards();
-    renderCredits();
-  } catch {
-    $("catalog-error").hidden = false;
-  }
-  addRow();
-  updateTags();
+  // Sin catálogo se puede encargar igual, escribiendo el nombre
+  try { catalog = await fetchCatalog(); } catch { /* solo queda "Otra" */ }
+  fillRows();
+  updateDates();
+  showNextMarket();
+  // El formulario crece al rellenarse: se recoloca si se venía directo a él
+  if (location.hash === "#encargo") $("encargo").scrollIntoView({ behavior: "instant" });
 }
-const validQty = (n) => Number.isInteger(n) && n >= 1 && n <= 999;
-
 function updateTags() {
   const plants = readRows().filter((r) => r.plant);
   tags.forEach((tag, i) => {
@@ -162,20 +86,8 @@ function updateTags() {
     const name = item.plant.length > room ? item.plant.slice(0, room - 1).trimEnd() + "…" : item.plant;
     tag.textContent = name + qty;
   });
-  const total = plants.reduce((sum, r) => sum + (validQty(r.qty) ? r.qty : 0), 0);
-  $("order-count").textContent = total ? `${total} ${total === 1 ? "planta" : "plantas"} en tu encargo` : "";
-  updateOrderBar();
+  saveCart(plants.map((r) => ({ planta: r.plant, cantidad: r.qty, otra: r.isOther })));
 }
-
-// La barra inferior se esconde cuando el encargo ya está a la vista
-let orderVisible = false;
-function updateOrderBar() {
-  $("order-bar").hidden = orderVisible || !$("order-count").textContent;
-}
-new IntersectionObserver(([entry]) => {
-  orderVisible = entry.isIntersecting;
-  updateOrderBar();
-}).observe($("encargo"));
 
 function setError(id, message, inputs) {
   $(id).textContent = message;
@@ -189,10 +101,6 @@ function setError(id, message, inputs) {
 function clearErrors() {
   form.querySelectorAll(".error").forEach((el) => { el.hidden = true; });
   form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
-}
-
-function toISO(d) {
-  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
 }
 
 function firstDate() {
@@ -214,15 +122,18 @@ function updateDates() {
   $("date-label").htmlFor = dateField().id;
   if (!market) return;
 
-  const d = firstDate();
-  d.setDate(d.getDate() + ((Number($("pickup").value) - d.getDay() + 7) % 7));
+  const chosen = select.value;
+  let d = firstDate();
+  d = addDays(d, (Number($("pickup").value) - d.getDay() + 7) % 7);
   const format = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long" });
   select.replaceChildren(new Option("Elige un día", ""));
-  for (let i = 0; i < MARKET_DATES; i++) {
+  for (let i = 0; i < MARKET_DATES; i++, d = addDays(d, 7)) {
+    if (isAbsent(d)) continue;
     const text = format.format(d);
     select.add(new Option(text[0].toUpperCase() + text.slice(1), toISO(d)));
-    d.setDate(d.getDate() + 7);
   }
+  select.value = chosen;
+  if (select.selectedIndex < 0) select.value = "";
 }
 function validate(items) {
   clearErrors();
@@ -285,13 +196,6 @@ rows.addEventListener("change", (event) => {
 });
 rows.addEventListener("input", updateTags);
 
-$("show-all").addEventListener("click", () => {
-  const next = CARDS_SHOWN;
-  showAll = true;
-  renderCards();
-  $("cards").children[next].querySelector("button").focus({ preventScroll: true });
-});
-
 // Al corregir un campo, su error desaparece
 form.addEventListener("input", (event) => {
   if (!event.target.hasAttribute("aria-invalid")) return;
@@ -323,42 +227,49 @@ $("edit").addEventListener("click", () => {
   rows.querySelector(".plant").focus();
 });
 
-// Destaca el mercado de hoy; cuando ya ha cerrado, el siguiente
+// Destaca el mercado de hoy o, si ya ha cerrado, el siguiente. Los días
+// marcados en el panel como "No vamos" se avisan y se saltan.
 function showNextMarket() {
   const now = new Date();
-  let wait = now.getHours() >= MARKET_CLOSES ? 1 : 0;
-  if ((now.getDay() + wait) % 7 === 0) wait += 1; // el domingo no hay mercado
-  const next = (now.getDay() + wait) % 7;
+  const first = now.getHours() >= MARKET_CLOSES ? 1 : 0;
+  const dayName = (date) => date.toLocaleDateString("es-ES", { weekday: "long" });
+  const when = (offset, date) => [`Hoy, ${dayName(date)},`, `Mañana, ${dayName(date)},`][offset]
+    || (offset < 7 ? `El ${dayName(date)}` : `El ${date.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })}`);
+
+  let next = null;
+  let skipped = null;
+  for (let offset = first; offset < 60 && !next; offset++) {
+    const date = addDays(now, offset);
+    const market = { offset, date, town: MARKETS[date.getDay()] };
+    if (!market.town) continue;
+    if (!isAbsent(date)) next = market;
+    else if (!skipped) skipped = market;
+  }
+
+  const text = [];
+  if (skipped) text.push(`${when(skipped.offset, skipped.date)} no vamos a ${skipped.town}.`);
+  if (next) text.push(`${when(next.offset, next.date)} ${next.offset ? "estaremos" : "estamos"} en ${next.town}.`);
+  else text.push("Pregúntanos por WhatsApp cuándo volvemos a los mercados.");
+  $("today").textContent = text.join(" ");
 
   document.querySelectorAll(".stall").forEach((stall) => {
     const day = stall.querySelector(".day");
     day.dataset.name = day.dataset.name || day.textContent;
-    const isNext = Number(stall.dataset.day) === next;
+    const weekday = Number(stall.dataset.day);
+    const offset = first + ((weekday - addDays(now, first).getDay() + 7) % 7);
+    const date = addDays(now, offset);
+    const absent = isAbsent(date);
+    const isNext = Boolean(next) && next.offset === offset;
     stall.classList.toggle("is-today", isNext);
-    day.textContent = day.dataset.name + (isNext ? [", hoy", ", mañana"][wait] || "" : "");
-    if (!isNext) return;
-    const name = day.dataset.name.toLowerCase();
-    const town = stall.dataset.town;
-    $("today").textContent = [
-      `Hoy, ${name}, estamos en ${town}.`,
-      `Mañana, ${name}, estaremos en ${town}.`,
-    ][wait] || `El ${name} estaremos en ${town}.`;
-  });
-}
-
-function showContact() {
-  const national = PHONE_NUMBER.replace(/^34(?=\d{9}$)/, "");
-  document.querySelectorAll(".phone-link").forEach((link) => {
-    link.href = `tel:+${PHONE_NUMBER}`;
-    link.textContent = national.length === 9 ? national.replace(/(\d{3})(?=\d)/g, "$1 ") : `+${PHONE_NUMBER}`;
-  });
-  document.querySelectorAll(".wa-link").forEach((link) => {
-    link.href = whatsappUrl("Hola, os escribo desde la web del Vivero de Pepe. Quería preguntaros por ");
+    stall.classList.toggle("is-off", absent);
+    const label = absent
+      ? `, ${["hoy", "mañana"][offset] || `el ${date.getDate()}`} no vamos`
+      : (isNext && [", hoy", ", mañana"][offset]) || "";
+    day.textContent = day.dataset.name + label;
   });
 }
 showNextMarket();
 setInterval(showNextMarket, 60000);
-showContact();
 $("pickup").addEventListener("change", () => {
   $("date-error").hidden = true;
   ["date", "market-date"].forEach((id) => $(id).removeAttribute("aria-invalid"));
@@ -366,3 +277,5 @@ $("pickup").addEventListener("change", () => {
 });
 updateDates();
 loadCatalog();
+// Al volver atrás desde la página de plantas
+window.addEventListener("pageshow", (event) => { if (event.persisted) fillRows(); });

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plantas | Vivero de Pepe</title>
+  <meta name="description" content="Arbustos, frutales, plantas de interior, ornamentales y aromáticas del Vivero de Pepe. Pregunta tamaños y precios por WhatsApp.">
+  <meta name="theme-color" content="#12402f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312402f'/%3E%3Cpath d='M16 27C7 21 7 11 16 4c9 7 9 17 0 23Z' fill='%238fce7a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="page-head">
+    <nav class="nav" aria-label="Principal">
+      <a class="brand" href="./">Vivero de Pepe</a>
+      <div class="nav-links">
+        <a href="plantas.html" aria-current="page">Plantas</a>
+        <a href="./#mercados">Mercados</a>
+        <a href="./#vivero">El vivero</a>
+        <a href="./#encargo">Encargos</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="catalog" id="plantas">
+      <div class="wrap">
+        <h1>Nuestras plantas</h1>
+        <p class="lead">Hay varios tamaños y precios. Pregúntanos por <a class="wa-link" target="_blank" rel="noopener">WhatsApp</a> o llámanos al <a class="phone-link"></a>.</p>
+        <div class="filters" id="filters" role="group" aria-label="Tipo de planta"></div>
+        <ul class="cards" id="cards"></ul>
+        <p id="catalog-error" hidden>Ahora mismo no podemos mostrar las plantas. Escríbenos y te decimos qué tenemos.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p class="brand">Vivero de Pepe</p>
+      <p>Calle Nueva, frente al campo de fútbol, Villalgordo del Júcar</p>
+      <details class="credits" id="credits" hidden>
+        <summary>Créditos de las fotos</summary>
+        <ul id="credits-list"></ul>
+      </details>
+    </div>
+  </footer>
+
+  <a class="order-bar" id="order-bar" href="./#encargo" hidden><span id="order-count" role="status"></span><strong>Ver encargo</strong></a>
+
+  <template id="card-template">
+    <li class="plant-card">
+      <img width="800" height="600" loading="lazy" alt="">
+      <div class="plant-body">
+        <h2></h2>
+        <p class="place-tag"></p>
+        <p class="plant-text"></p>
+        <div class="plant-actions">
+          <button type="button" class="button button-dark add-plant">Añadir al encargo</button>
+          <a class="ask" target="_blank" rel="noopener">Preguntar precio</a>
+        </div>
+      </div>
+    </li>
+  </template>
+
+  <script src="comun.js"></script>
+  <script src="plantas.js"></script>
+</body>
+</html>
