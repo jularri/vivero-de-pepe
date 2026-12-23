@@ -1,6 +1,6 @@
 // Número de WhatsApp que recibe los encargos: prefijo del país y número,
-// solo cifras. Ejemplo para España: "34600000000"
-const WHATSAPP_NUMBER = "";
+// solo cifras.
+const WHATSAPP_NUMBER = "34650636195";
 
 // Teléfono que se muestra en la página. Por defecto, el mismo de WhatsApp;
 // si es otro, escríbelo igual: "34967000000"
@@ -14,6 +14,9 @@ const LEAD_DAYS = 7;
 const MARKET_CLOSES = 13;
 // Cuántas fechas de mercado se ofrecen en la lista
 const MARKET_DATES = 12;
+// Plantas que se ven antes de pulsar "Ver todas"
+const CARDS_SHOWN = 6;
+const OTHER = "__otra__";
 const $ = (id) => document.getElementById(id);
 
 const form = $("order-form");
@@ -21,20 +24,132 @@ const rows = $("rows");
 const done = $("done");
 const tags = document.querySelectorAll(".tag");
 
+// Catálogo: se lee de plantas.json, que se edita desde admin.html
+let catalog = { tipos: [], plantas: [] };
+let currentType = "";
+let showAll = false;
+
+const whatsappUrl = (message) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+function fillPlantSelect(select) {
+  select.add(new Option("Elige una planta", ""));
+  catalog.tipos.forEach((type) => {
+    const plants = catalog.plantas.filter((p) => p.tipo === type);
+    if (!plants.length) return;
+    const group = document.createElement("optgroup");
+    group.label = type;
+    plants.forEach((p) => group.append(new Option(p.nombre, p.nombre)));
+    select.append(group);
+  });
+  select.add(new Option("Otra que no está en la lista", OTHER));
+}
+
 function addRow() {
   rows.append($("row-template").content.cloneNode(true));
+  const row = rows.lastElementChild;
+  fillPlantSelect(row.querySelector(".plant"));
   $("add-row").hidden = rows.children.length >= MAX_ROWS;
-  return rows.lastElementChild;
+  return row;
 }
 
 function readRows() {
   return [...rows.children].map((row) => {
-    const plantInput = row.querySelector(".plant");
+    const select = row.querySelector(".plant");
+    const other = row.querySelector(".plant-other");
     const qtyInput = row.querySelector(".qty");
-    return { plantInput, qtyInput, plant: plantInput.value.trim(), qty: Number(qtyInput.value) };
+    const isOther = select.value === OTHER;
+    const plantInput = isOther ? other : select;
+    return { row, select, plantInput, qtyInput, isOther, plant: plantInput.value.trim(), qty: Number(qtyInput.value) };
   });
 }
 
+function addToOrder(name) {
+  // Si el encargo ya estaba preparado, se vuelve a abrir para poder cambiarlo
+  done.hidden = true;
+  form.hidden = false;
+  const items = readRows();
+  const same = items.find((r) => !r.isOther && r.plant === name);
+  if (same) {
+    same.qtyInput.value = Math.min(999, (validQty(same.qty) ? same.qty : 0) + 1);
+  } else {
+    const empty = items.find((r) => !r.select.value);
+    if (!empty && items.length >= MAX_ROWS) return false;
+    (empty ? empty.row : addRow()).querySelector(".plant").value = name;
+  }
+  clearErrors();
+  updateTags();
+  return true;
+}
+
+function renderFilters() {
+  const types = catalog.tipos.filter((type) => catalog.plantas.some((p) => p.tipo === type));
+  $("filters").replaceChildren(...["", ...types].map((type) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = type || "Todas";
+    button.setAttribute("aria-pressed", String(type === currentType));
+    button.addEventListener("click", () => {
+      currentType = type;
+      $("filters").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+      renderCards();
+    });
+    return button;
+  }));
+}
+
+function renderCards() {
+  const plants = catalog.plantas.filter((p) => !currentType || p.tipo === currentType);
+  const visible = currentType || showAll ? plants : plants.slice(0, CARDS_SHOWN);
+  $("cards").replaceChildren(...visible.map((p) => {
+    const card = $("card-template").content.cloneNode(true);
+    const img = card.querySelector("img");
+    if (p.foto) { img.src = p.foto; img.alt = p.nombre; } else { img.remove(); }
+    card.querySelector("h3").textContent = p.nombre;
+    card.querySelector(".place-tag").textContent = p.tipo === p.ubicacion ? `Planta de ${p.tipo.toLowerCase()}` : `${p.tipo}, para ${p.ubicacion.toLowerCase()}`;
+    card.querySelector(".plant-text").textContent = p.descripcion;
+    const ask = card.querySelector(".ask");
+    ask.href = whatsappUrl(`Hola, me interesa esta planta: ${p.nombre}. ¿Qué tamaños y precios tenéis?`);
+    ask.setAttribute("aria-label", `Preguntar por WhatsApp el precio de ${p.nombre}`);
+    const add = card.querySelector(".add-plant");
+    add.addEventListener("click", () => {
+      add.textContent = addToOrder(p.nombre) ? "Añadida" : "Encargo completo";
+      setTimeout(() => { add.textContent = "Añadir al encargo"; }, 1600);
+    });
+    return card;
+  }));
+  $("show-all").hidden = visible.length === plants.length;
+  $("show-all").textContent = `Ver las ${plants.length} plantas`;
+}
+
+function renderCredits() {
+  const items = catalog.plantas.filter((p) => p.credito && /^https:\/\//.test(p.credito.url || "")).map((p) => {
+    const li = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = p.credito.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = p.credito.autor;
+    li.append(`${p.nombre}: `, link, `, ${p.credito.licencia} (recortada)`);
+    return li;
+  });
+  $("credits-list").replaceChildren(...items);
+  $("credits").hidden = !items.length;
+}
+
+async function loadCatalog() {
+  try {
+    const response = await fetch("plantas.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error(response.status);
+    catalog = await response.json();
+    renderFilters();
+    renderCards();
+    renderCredits();
+  } catch {
+    $("catalog-error").hidden = false;
+  }
+  addRow();
+  updateTags();
+}
 const validQty = (n) => Number.isInteger(n) && n >= 1 && n <= 999;
 
 function updateTags() {
@@ -47,7 +162,20 @@ function updateTags() {
     const name = item.plant.length > room ? item.plant.slice(0, room - 1).trimEnd() + "…" : item.plant;
     tag.textContent = name + qty;
   });
+  const total = plants.reduce((sum, r) => sum + (validQty(r.qty) ? r.qty : 0), 0);
+  $("order-count").textContent = total ? `${total} ${total === 1 ? "planta" : "plantas"} en tu encargo` : "";
+  updateOrderBar();
 }
+
+// La barra inferior se esconde cuando el encargo ya está a la vista
+let orderVisible = false;
+function updateOrderBar() {
+  $("order-bar").hidden = orderVisible || !$("order-count").textContent;
+}
+new IntersectionObserver(([entry]) => {
+  orderVisible = entry.isIntersecting;
+  updateOrderBar();
+}).observe($("encargo"));
 
 function setError(id, message, inputs) {
   $(id).textContent = message;
@@ -102,7 +230,9 @@ function validate(items) {
   const badQty = filled.filter((r) => !validQty(r.qty));
 
   if (!filled.length) {
-    setError("plants-error", "Escribe al menos una planta.", [items[0].plantInput]);
+    setError("plants-error", items[0].isOther ? "Escribe el nombre de la planta que buscas." : "Elige al menos una planta.", [items[0].plantInput]);
+  } else if (items.some((r) => r.isOther && !r.plant)) {
+    setError("plants-error", "Escribe el nombre de la planta que buscas.", items.filter((r) => r.isOther && !r.plant).map((r) => r.plantInput));
   } else if (badQty.length) {
     setError("plants-error", "La cantidad debe ser un número entero entre 1 y 999.", badQty.map((r) => r.qtyInput));
   }
@@ -125,7 +255,7 @@ function buildMessage(items) {
   const lines = [
     `Hola, soy ${$("name").value.trim()}. Quiero hacer este encargo:`,
     "",
-    ...items.filter((r) => r.plant).map((r) => `• ${r.qty} × ${r.plant}`),
+    ...items.filter((r) => r.plant).map((r) => `• ${r.qty} × ${r.plant}${r.isOther ? " (no está en la lista)" : ""}`),
   ];
   const pickup = $("pickup");
   if (pickup.value || date || notes) lines.push("");
@@ -146,7 +276,21 @@ rows.addEventListener("click", (event) => {
   rows.lastElementChild.querySelector(".plant").focus();
 });
 
+rows.addEventListener("change", (event) => {
+  if (!event.target.matches(".plant")) return;
+  const other = event.target.parentElement.querySelector(".plant-other");
+  other.hidden = event.target.value !== OTHER;
+  if (!other.hidden) other.focus();
+  updateTags();
+});
 rows.addEventListener("input", updateTags);
+
+$("show-all").addEventListener("click", () => {
+  const next = CARDS_SHOWN;
+  showAll = true;
+  renderCards();
+  $("cards").children[next].querySelector("button").focus({ preventScroll: true });
+});
 
 // Al corregir un campo, su error desaparece
 form.addEventListener("input", (event) => {
@@ -164,18 +308,10 @@ form.addEventListener("submit", (event) => {
   const message = buildMessage(items);
   const link = $("done-link");
   $("done-message").textContent = message;
-  link.hidden = !WHATSAPP_NUMBER;
-
-  if (WHATSAPP_NUMBER) {
-    link.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-    window.open(link.href, "_blank", "noopener");
-    $("done-title").textContent = "Falta un paso: envíalo en WhatsApp";
-    $("done-text").textContent = "Hemos preparado este mensaje. Pulsa enviar en WhatsApp para que nos llegue. Si no se ha abierto, usa el botón de abajo.";
-  } else {
-    $("done-title").textContent = "Tu encargo no se ha enviado";
-    $("done-text").textContent = "El vivero todavía no ha activado la recepción de encargos. Este es el mensaje que se enviaría:";
-  }
-
+  link.href = whatsappUrl(message);
+  window.open(link.href, "_blank", "noopener");
+  $("done-title").textContent = "Falta un paso: envíalo en WhatsApp";
+  $("done-text").textContent = "Hemos preparado este mensaje. Pulsa enviar en WhatsApp para que nos llegue. Si no se ha abierto, usa el botón de abajo.";
   form.hidden = true;
   done.hidden = false;
   done.focus();
@@ -209,22 +345,24 @@ function showNextMarket() {
     ][wait] || `El ${name} estaremos en ${town}.`;
   });
 }
-function showPhone() {
-  if (!PHONE_NUMBER) return;
-  const national = PHONE_NUMBER.replace(/^34(?=\d{9}$)/, "");
-  $("phone-link").href = `tel:+${PHONE_NUMBER}`;
-  $("phone-link").textContent = national.length === 9 ? national.replace(/(\d{3})(?=\d)/g, "$1 ") : `+${PHONE_NUMBER}`;
-  $("phone").hidden = false;
-}
 
+function showContact() {
+  const national = PHONE_NUMBER.replace(/^34(?=\d{9}$)/, "");
+  document.querySelectorAll(".phone-link").forEach((link) => {
+    link.href = `tel:+${PHONE_NUMBER}`;
+    link.textContent = national.length === 9 ? national.replace(/(\d{3})(?=\d)/g, "$1 ") : `+${PHONE_NUMBER}`;
+  });
+  document.querySelectorAll(".wa-link").forEach((link) => {
+    link.href = whatsappUrl("Hola, os escribo desde la web del Vivero de Pepe. Quería preguntaros por ");
+  });
+}
 showNextMarket();
 setInterval(showNextMarket, 60000);
-showPhone();
+showContact();
 $("pickup").addEventListener("change", () => {
   $("date-error").hidden = true;
   ["date", "market-date"].forEach((id) => $(id).removeAttribute("aria-invalid"));
   updateDates();
 });
 updateDates();
-addRow();
-updateTags();
+loadCatalog();

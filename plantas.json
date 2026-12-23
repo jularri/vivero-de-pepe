@@ -1,0 +1,206 @@
+{
+  "tipos": [
+    "Arbustos",
+    "Frutales",
+    "Interior",
+    "Ornamentales",
+    "Aromáticas"
+  ],
+  "plantas": [
+    {
+      "id": "adelfa",
+      "nombre": "Adelfa",
+      "tipo": "Arbustos",
+      "ubicacion": "Exterior",
+      "descripcion": "Florece todo el verano y aguanta bien el calor y la sequía. Es tóxica si se ingiere: mejor lejos de niños y mascotas.",
+      "foto": "fotos/adelfa.jpg",
+      "credito": {
+        "autor": "Alvesgaspar",
+        "licencia": "CC BY 2.5",
+        "url": "https://commons.wikimedia.org/wiki/File:Nerium_oleander_flowers_leaves.jpg"
+      }
+    },
+    {
+      "id": "durillo",
+      "nombre": "Durillo",
+      "tipo": "Arbustos",
+      "ubicacion": "Exterior",
+      "descripcion": "Siempre verde, con flores blancas en invierno y primavera. Muy resistente y perfecto para setos.",
+      "foto": "fotos/durillo.jpg",
+      "credito": {
+        "autor": "Alvesgaspar",
+        "licencia": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Viburnum_February_2008-1.jpg"
+      }
+    },
+    {
+      "id": "fotinia",
+      "nombre": "Fotinia",
+      "tipo": "Arbustos",
+      "ubicacion": "Exterior",
+      "descripcion": "Los brotes nuevos salen de un rojo intenso. Crece rápido y es de las favoritas para hacer setos.",
+      "foto": "fotos/fotinia.jpg",
+      "credito": {
+        "autor": "Wouter Hagens",
+        "licencia": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Photinia_fraseri_A.jpg"
+      }
+    },
+    {
+      "id": "limonero",
+      "nombre": "Limonero",
+      "tipo": "Frutales",
+      "ubicacion": "Exterior",
+      "descripcion": "Hoja perenne, flor muy perfumada y limones buena parte del año. Necesita sol y protección contra las heladas.",
+      "foto": "fotos/limonero.jpg",
+      "credito": {
+        "autor": "Elena Chochkova",
+        "licencia": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:P1030323.JPG"
+      }
+    },
+    {
+      "id": "olivo",
+      "nombre": "Olivo",
+      "tipo": "Frutales",
+      "ubicacion": "Exterior",
+      "descripcion": "Un clásico de nuestra tierra. Pide sol y poca agua, y también se puede tener en maceta.",
+      "foto": "fotos/olivo.jpg",
+      "credito": {
+        "autor": "Nickfraser",
+        "licencia": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Olivesfromjordan.jpg"
+      }
+    },
+    {
+      "id": "granado",
+      "nombre": "Granado",
+      "tipo": "Frutales",
+      "ubicacion": "Exterior",
+      "descripcion": "Flores rojas en primavera y granadas en otoño. Soporta bien el calor y la falta de agua.",
+      "foto": "fotos/granado.jpg",
+      "credito": {
+        "autor": "Fanghong",
+        "licencia": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:PunicaGranatum3.jpg"
+      }
+    },
+    {
+      "id": "potos",
+      "nombre": "Potos",
+      "tipo": "Interior",
+      "ubicacion": "Interior",
+      "descripcion": "La planta más agradecida para empezar. Vive con poca luz y queda muy bien colgando.",
+      "foto": "fotos/potos.jpg",
+      "credito": {
+        "autor": "Mokkie",
+        "licencia": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Money_Plant_(Epipremnum_aureum)_4.jpg"
+      }
+    },
+    {
+      "id": "monstera",
+      "nombre": "Monstera",
+      "tipo": "Interior",
+      "ubicacion": "Interior",
+      "descripcion": "Hojas grandes y recortadas que llenan cualquier rincón. Le gusta la luz, pero sin sol directo.",
+      "foto": "fotos/monstera.jpg",
+      "credito": {
+        "autor": "O Tupinólogo",
+        "licencia": "CC BY 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Costela-de-ad%C3%A3o,_Monstera_deliciosa,_em_Bag%C3%A9-RS,_Brasil.jpg"
+      }
+    },
+    {
+      "id": "sansevieria",
+      "nombre": "Sansevieria",
+      "tipo": "Interior",
+      "ubicacion": "Interior",
+      "descripcion": "También llamada lengua de suegra. Casi no necesita riego ni cuidados.",
+      "foto": "fotos/sansevieria.jpg",
+      "credito": {
+        "autor": "Mokkie",
+        "licencia": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Snake_Plant_(Sansevieria_trifasciata_%27Laurentii%27).jpg"
+      }
+    },
+    {
+      "id": "geranio",
+      "nombre": "Geranio",
+      "tipo": "Ornamentales",
+      "ubicacion": "Exterior",
+      "descripcion": "Color para balcones y ventanas desde la primavera hasta el otoño. Quiere sol y riego moderado.",
+      "foto": "fotos/geranio.jpg",
+      "credito": {
+        "autor": "Liilia Moroz",
+        "licencia": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Pelargonium_zonale_on_the_balcony.jpg"
+      }
+    },
+    {
+      "id": "rosal",
+      "nombre": "Rosal",
+      "tipo": "Ornamentales",
+      "ubicacion": "Exterior",
+      "descripcion": "Da flor de primavera a otoño. Con sol y una buena poda en invierno, dura muchos años.",
+      "foto": "fotos/rosal.jpg",
+      "credito": {
+        "autor": "Diego Delso",
+        "licencia": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Rosa_%27Ambiente%27,_Bad_W%C3%B6rishofen,_Alemania,_2019-06-20,_DD_25.jpg"
+      }
+    },
+    {
+      "id": "petunia",
+      "nombre": "Petunia",
+      "tipo": "Ornamentales",
+      "ubicacion": "Exterior",
+      "descripcion": "Mucha flor durante todo el verano, en maceta, jardinera o colgante. Necesita sol y riego frecuente.",
+      "foto": "fotos/petunia.jpg",
+      "credito": {
+        "autor": "Gabriel Collares",
+        "licencia": "CC BY 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Pet%C3%BAnia_(do_tupi_petyma,_%27tabaco%27).jpg"
+      }
+    },
+    {
+      "id": "lavanda",
+      "nombre": "Lavanda",
+      "tipo": "Aromáticas",
+      "ubicacion": "Exterior",
+      "descripcion": "Aroma inconfundible y flores que atraen a las abejas. Quiere sol y muy poca agua.",
+      "foto": "fotos/lavanda.jpg",
+      "credito": {
+        "autor": "Sten Porse",
+        "licencia": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Lavandula-angustifolia-flowering.JPG"
+      }
+    },
+    {
+      "id": "romero",
+      "nombre": "Romero",
+      "tipo": "Aromáticas",
+      "ubicacion": "Exterior",
+      "descripcion": "Para la cocina y para el jardín. Siempre verde, muy resistente y casi sin cuidados.",
+      "foto": "fotos/romero.jpg",
+      "credito": {
+        "autor": "Margalob",
+        "licencia": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Rosemary_in_bloom.JPG"
+      }
+    },
+    {
+      "id": "hierbabuena",
+      "nombre": "Hierbabuena",
+      "tipo": "Aromáticas",
+      "ubicacion": "Interior y exterior",
+      "descripcion": "Para infusiones, guisos y refrescos. Prefiere semisombra y la tierra siempre algo húmeda.",
+      "foto": "fotos/hierbabuena.jpg",
+      "credito": {
+        "autor": "Simon Eugster",
+        "licencia": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Minze.jpg"
+      }
+    }
+  ]
+}

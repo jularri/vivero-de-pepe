@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Administrar plantas | Vivero de Pepe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap">
+      <p class="brand">Vivero de Pepe</p>
+      <a href="./">Ver la web</a>
+      <button type="button" class="link" id="logout" hidden>Salir</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="login" class="login">
+      <h1>Administrar plantas</h1>
+      <form id="login-form">
+        <input type="text" name="username" autocomplete="username" value="vivero-de-pepe" hidden>
+        <label for="key">Clave de acceso</label>
+        <input id="key" type="password" autocomplete="current-password" required spellcheck="false">
+        <label class="check"><input id="remember" type="checkbox"> Recordar en este equipo</label>
+        <p class="error" id="login-error" role="alert" hidden></p>
+        <button type="submit" class="button button-dark" id="login-button">Entrar</button>
+      </form>
+      <details>
+        <summary>¿Cómo consigo la clave?</summary>
+        <ol>
+          <li>Entra en GitHub con la cuenta <strong>jularri</strong> y abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Crear una clave de acceso</a>.</li>
+          <li>Ponle un nombre, por ejemplo «Vivero», y la caducidad que quieras.</li>
+          <li>En «Repository access» elige «Only select repositories» y marca solo <strong>vivero-de-pepe</strong>.</li>
+          <li>En «Permissions» añade <strong>Contents</strong> con «Read and write».</li>
+          <li>Genera la clave, cópiala y pégala aquí. Guárdala como una contraseña: quien la tenga puede cambiar la web.</li>
+        </ol>
+      </details>
+    </section>
+
+    <section id="panel" hidden>
+      <div class="panel-head">
+        <h1>Plantas</h1>
+        <button type="button" class="button button-dark" id="new-plant">Añadir planta</button>
+      </div>
+      <h2 class="small">Tipos</h2>
+      <ul class="types" id="types"></ul>
+      <form id="type-form" class="type-form">
+        <label for="new-type">Nuevo tipo</label>
+        <input id="new-type" type="text" maxlength="30" required placeholder="Por ejemplo, Cactus">
+        <button type="submit" class="button button-outline">Añadir tipo</button>
+      </form>
+      <div id="list"></div>
+    </section>
+  </main>
+
+  <div class="publish" id="publish-bar" hidden>
+    <div class="wrap">
+      <p id="status" role="status"></p>
+      <button type="button" class="link" id="discard">Descartar</button>
+      <button type="button" class="button button-sun" id="publish">Publicar cambios</button>
+    </div>
+  </div>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="plant-form" novalidate>
+      <h2 class="small" id="editor-title"></h2>
+      <div class="photo-field">
+        <img id="photo-preview" alt="" hidden>
+        <div>
+          <label for="photo">Foto</label>
+          <input id="photo" type="file" accept="image/*">
+          <p class="hint">Mejor una foto hecha por ti. Se reduce sola.</p>
+        </div>
+      </div>
+      <div class="field"><label for="f-name">Nombre</label><input id="f-name" type="text" maxlength="60"></div>
+      <div class="two">
+        <div class="field"><label for="f-type">Tipo</label><select id="f-type"></select></div>
+        <div class="field"><label for="f-place">¿Dónde va?</label>
+          <select id="f-place"><option>Interior</option><option>Exterior</option><option>Interior y exterior</option></select></div>
+      </div>
+      <div class="field"><label for="f-text">Descripción</label><textarea id="f-text" rows="4" maxlength="240"></textarea></div>
+      <p class="error" id="plant-error" role="alert" hidden></p>
+      <div class="editor-actions">
+        <button type="submit" class="button button-dark">Guardar</button>
+        <button type="button" class="link" id="cancel">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="admin.js"></script>
+</body>
+</html>
