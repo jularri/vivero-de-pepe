@@ -1,42 +1,53 @@
 // Panel para editar plantas.json y las fotos.
-// La web es estática: quien valida la clave y guarda los cambios es GitHub.
-// Todo lo que depende de GitHub está en "store". Si la web se muda a un
-// hosting con PHP, basta con sustituir store.load y store.publish.
+// La función de functions/api comprueba el usuario y la contraseña y guarda los
+// cambios en GitHub. Todo lo que depende de eso está en "store".
 
 const REPO = "jularri/vivero-de-pepe";
 const BRANCH = "main";
 const DATA_FILE = "plantas.json";
-const KEY_NAME = "vivero-clave";
 const PHOTO_SIZE = 1000;
 
 // Mercados que se muestran en la lista (dos semanas)
 const DAYS_SHOWN = 14;
 
 const store = {
-  key: "",
   dataSha: "",
 
-  async api(path, options = {}) {
+  async request(path, options = {}) {
     let response;
     try {
-      response = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
-        ...options,
-        cache: "no-store",
-        headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${this.key}` },
-      });
+      response = await fetch(`/api/${path}`, { ...options, cache: "no-store" });
     } catch {
-      throw new Error("No hay conexión con GitHub. Revisa internet y vuelve a intentarlo.");
+      throw new Error("No hay conexión. Revisa internet y vuelve a intentarlo.");
     }
     if (response.ok) return response.json();
     const error = new Error({
-      401: "La clave no es correcta o ha caducado.",
-      403: "La clave no tiene permiso para cambiar la web. Necesita «Contents: Read and write».",
-      404: "La clave no tiene acceso a la web del vivero.",
+      401: "La sesión ha caducado. Entra de nuevo en otra pestaña y vuelve aquí a publicar: no perderás los cambios.",
+      403: "La clave de GitHub no tiene permiso para cambiar la web. Necesita «Contents: Read and write».",
+      404: "El panel no encuentra sus datos. Solo funciona en la web alojada en Cloudflare, con una clave de GitHub que tenga acceso a ella.",
       409: "La web ha cambiado mientras publicabas. Vuelve a intentarlo.",
       422: "La web ha cambiado mientras publicabas. Vuelve a intentarlo.",
-    }[response.status] || `GitHub ha respondido con un error (${response.status}). Inténtalo más tarde.`);
+      502: "La clave de GitHub ha caducado. Hay que poner una nueva en Cloudflare.",
+      503: "Falta configurar el acceso en Cloudflare.",
+    }[response.status] || `La web ha respondido con un error (${response.status}). Inténtalo más tarde.`);
     error.status = response.status;
     throw error;
+  },
+
+  login(user, password, remember) {
+    return this.request("login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user, password, remember }),
+    });
+  },
+
+  logout() {
+    return this.request("logout", { method: "POST" });
+  },
+
+  api(path, options) {
+    return this.request(`github${path}`, options);
   },
 
   post(path, body, method = "POST") {
@@ -354,44 +365,36 @@ $("discard").addEventListener("click", async () => {
 window.addEventListener("beforeunload", (event) => { if (dirty) event.preventDefault(); });
 
 /* Entrada */
-function forgetKey() {
-  sessionStorage.removeItem(KEY_NAME);
-  localStorage.removeItem(KEY_NAME);
-}
-
-async function login(key) {
-  store.key = key;
-  $("login-button").disabled = true;
-  $("login-error").hidden = true;
-  try {
-    await start();
-    return true;
-  } catch (error) {
-    if ([401, 403, 404].includes(error.status)) forgetKey();
-    $("login-error").textContent = error.message;
-    $("login-error").hidden = false;
-    return false;
-  } finally {
-    $("login-button").disabled = false;
-  }
+function loginError(message) {
+  $("login-error").textContent = message;
+  $("login-error").hidden = !message;
 }
 
 $("login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const key = $("key").value.trim();
-  if (await login(key)) {
-    forgetKey();
-    ($("remember").checked ? localStorage : sessionStorage).setItem(KEY_NAME, key);
-    $("key").value = "";
+  $("login-button").disabled = true;
+  loginError("");
+  try {
+    await store.login($("user").value.trim(), $("password").value, $("remember").checked);
+    await start();
+    $("password").value = "";
+  } catch (error) {
+    loginError(error.status === 401 ? "El usuario o la contraseña no son correctos." : error.message);
   }
+  $("login-button").disabled = false;
 });
 
-$("logout").addEventListener("click", () => {
+$("logout").addEventListener("click", async () => {
   if (dirty && !confirm("Tienes cambios sin publicar. ¿Salir de todos modos?")) return;
+  try {
+    await store.logout();
+  } catch (error) {
+    alert(`No se ha podido cerrar la sesión. ${error.message}`);
+    return;
+  }
   dirty = false;
-  forgetKey();
   location.reload();
 });
 
-const savedKey = sessionStorage.getItem(KEY_NAME) || localStorage.getItem(KEY_NAME);
-if (savedKey) login(savedKey);
+// Si la sesión sigue abierta se entra directamente
+start().catch((error) => { if (error.status !== 401) loginError(error.message); });
